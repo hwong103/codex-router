@@ -806,7 +806,18 @@ function publishStagedSkill(staged, target, publicationToken, { onPublicationCla
       flag: "wx",
     });
     onPublicationClaimed?.({ target });
-    cpSync(staged.content, target, { recursive: true, force: false, errorOnExist: true });
+    // Node 24.24 rejects a recursive no-replace copy onto an already
+    // existing root directory, including the one we just exclusively claimed.
+    // Keep mkdir as the atomic claim and copy each staged entry into that
+    // directory with the same strict no-overwrite policy. Never relax it to
+    // force:true or delete/recreate the claimed target.
+    for (const entry of readdirSync(staged.content)) {
+      cpSync(path.join(staged.content, entry), path.join(target, entry), {
+        recursive: true,
+        force: false,
+        errorOnExist: true,
+      });
+    }
     const stagedDigest = directoryDigest(staged.content);
     const targetDigest = directoryDigest(target, { ignoreRootEntries: [PUBLISH_MARKER] });
     if (!stagedDigest || stagedDigest !== targetDigest) {

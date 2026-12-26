@@ -1206,6 +1206,9 @@ test("fallback-only splits do not claim account breakdown or a complete range mi
       if (message.type() === "error") pageErrors.push(message.text());
     });
 
+    // The synthetic account and fallback buckets use fixed August dates.
+    // Keep the 30-day chart window independent of the CI runner wall clock.
+    await page.clock.setFixedTime(new Date("2026-08-30T12:00:00Z"));
     await page.goto(`${url}?fallbackUsage=1`, { waitUntil: "domcontentloaded", timeout: 30_000 });
     await page.waitForFunction(() => window.routerControlTest.navigationReady());
     assert.equal(
