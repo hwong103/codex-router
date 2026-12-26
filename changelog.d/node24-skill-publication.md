@@ -1,0 +1,1 @@
+- **Skill installation works on Node.js 24.24 and later without weakening the exclusive target claim.** Copy the staged entries into the already claimed directory with strict no-overwrite options, preserving the publication marker, digest verification, and ownership recovery. No user skill is migrated or overwritten.
